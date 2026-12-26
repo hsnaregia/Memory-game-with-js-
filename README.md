@@ -11,6 +11,7 @@ A browser-based memory game built with vanilla JavaScript, HTML, and CSS. Flip t
 - Limited health represented by three hearts
 - Win and game-over states
 - Restart without reloading the page
+- Keyboard-accessible card flipping
 
 ## Tech Stack
 
@@ -52,3 +53,7 @@ Memory-game-with-js-/
 6. Use the reset control to start a new shuffled round.
 
 The game runs entirely in the browser and does not require an account or backend.
+
+## Continuous Integration
+
+GitHub Actions runs a JavaScript syntax check on pull requests and pushes to `main`. The game still requires browser testing for card interactions and visual behavior.
