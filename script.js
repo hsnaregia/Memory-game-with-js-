@@ -1,119 +1,124 @@
-const startButton = document.querySelector(".start_game");
-const card = document.querySelectorAll(".card");
-const heart = document.querySelectorAll(".health_bar img");
-const gamepart = document.querySelector(".game_place");
-const deathscreen = document.querySelector(".lost_screen");
-const number = document.querySelector(".score");
-const reset = document.querySelector(".again_button");
-let score_count = 0;
-let heartArr = Array.from(heart);
-let health_param = heartArr.length;
-let start_btn = false;
+const startButton = document.querySelector('.start_game');
+const cards = Array.from(document.querySelectorAll('.card'));
+const hearts = Array.from(document.querySelectorAll('.health_bar img'));
+const gameArea = document.querySelector('.game_place');
+const deathScreen = document.querySelector('.lost_screen');
+const scoreDisplay = document.querySelector('.score');
+const resetButton = document.querySelector('.again_button');
+const deathMessage = document.querySelector('.death');
 
+const originalImages = cards.map((card) => card.querySelector('.image img').getAttribute('src'));
 let flippedCards = [];
-let lockBoard = false;
+let matchedPairs = 0;
+let remainingHearts = hearts.length;
+let score = 0;
+let locked = false;
+let active = false;
 
-function game() {
-  card.forEach((x) => {
-    x.addEventListener("click", function () {
-      if (lockBoard) return;
-      if (this === flippedCards[0]) return;
+function shuffle(items) {
+  const result = [...items];
+  for (let index = result.length - 1; index > 0; index -= 1) {
+    const randomIndex = Math.floor(Math.random() * (index + 1));
+    [result[index], result[randomIndex]] = [result[randomIndex], result[index]];
+  }
+  return result;
+}
 
-      const inside = x.querySelector(".image img");
-      const imgsrc = inside.getAttribute("src");
+function updateScore() {
+  scoreDisplay.textContent = `${score} score`;
+}
 
-      flipCard(inside);
-
-      if (flippedCards.length === 0) {
-        flippedCards.push(this);
-      } else {
-        flippedCards.push(this);
-
-        if (
-          flippedCards[0].querySelector(".image img").getAttribute("src") ===
-          flippedCards[1].querySelector(".image img").getAttribute("src")
-        ) {
-          disableCards();
-          score();
-        } else {
-          unflipCards();
-          lose_heart();
-        }
-      }
-    });
+function prepareRound() {
+  const shuffledImages = shuffle(originalImages);
+  cards.forEach((card, index) => {
+    const image = card.querySelector('.image img');
+    image.src = shuffledImages[index];
+    image.style.display = 'none';
+    card.classList.remove('card_done');
+    card.setAttribute('aria-label', 'Hidden memory card');
   });
-}
 
-reset.addEventListener("click", function () {
-  reset_game();
-});
-function reset_game() {
-  score_count = 0;
-  number.innerHTML = score_count;
-
-  heart.forEach((heart) => heart.classList.remove("hide"));
-  heartArr = Array.from(heart);
-
-  deathscreen.classList.add("hide");
-  gamepart.classList.remove("hide");
-  startButton.style.display = "block";
-}
-
-function score() {
-  score_count = score_count + 200;
-  number.innerHTML = score_count;
-}
-
-function lose_heart() {
-  heartArr.pop();
-
-  if (heartArr.length > 0) {
-    heartArr[heartArr.length - 1].classList.add("hide");
-  }
-
-  console.log("Remaining hearts:", heartArr.length); // Debugging statement to check remaining hearts
-
-  // Check if all hearts are lost
-  if (heartArr.length === 0) {
-    gamepart.classList.add("hide");
-    deathscreen.classList.remove("hide");
-  }
+  flippedCards = [];
+  matchedPairs = 0;
+  remainingHearts = hearts.length;
+  score = 0;
+  locked = false;
+  active = true;
+  hearts.forEach((heart) => heart.classList.remove('hide'));
+  updateScore();
+  startButton.style.display = 'none';
+  deathScreen.classList.add('hide');
+  gameArea.classList.remove('hide');
 }
 
 function flipCard(card) {
-  card.style.display = "block";
+  const image = card.querySelector('.image img');
+  image.style.display = 'block';
+  card.setAttribute('aria-label', image.alt || 'Revealed memory card');
 }
 
-function disableCards() {
-  flippedCards[0].classList.add("card_done");
-  flippedCards[1].classList.add("card_done");
-
-  resetBoard();
+function hideCard(card) {
+  const image = card.querySelector('.image img');
+  image.style.display = 'none';
+  card.setAttribute('aria-label', 'Hidden memory card');
 }
 
-function unflipCards() {
-  lockBoard = true;
-
-  setTimeout(() => {
-    flippedCards[0].querySelector(".image img").style.display = "none";
-    flippedCards[1].querySelector(".image img").style.display = "none";
-
-    resetBoard();
-  }, 1000);
+function finishRound(won) {
+  active = false;
+  locked = true;
+  gameArea.classList.add('hide');
+  deathScreen.classList.remove('hide');
+  deathMessage.textContent = won ? 'you won!' : 'you died!';
 }
 
-function resetBoard() {
-  [lockBoard] = [false];
-  flippedCards = [];
+function loseHeart() {
+  remainingHearts -= 1;
+  hearts[remainingHearts]?.classList.add('hide');
+  if (remainingHearts <= 0) finishRound(false);
 }
 
-document.addEventListener("DOMContentLoaded", function () {
-  deathscreen.classList.add("hide");
-  startButton.addEventListener("click", function () {
-    start_btn = true;
-    if (start_btn) {
-      startButton.style.display = "none";
-      game();
-    }
-  });
+function handleCardClick(card) {
+  if (!active || locked || card.classList.contains('card_done') || flippedCards.includes(card)) {
+    return;
+  }
+
+  flipCard(card);
+  flippedCards.push(card);
+
+  if (flippedCards.length !== 2) return;
+
+  const [firstCard, secondCard] = flippedCards;
+  const firstImage = firstCard.querySelector('.image img').getAttribute('src');
+  const secondImage = secondCard.querySelector('.image img').getAttribute('src');
+
+  if (firstImage === secondImage) {
+    firstCard.classList.add('card_done');
+    secondCard.classList.add('card_done');
+    flippedCards = [];
+    matchedPairs += 1;
+    score += 200;
+    updateScore();
+
+    if (matchedPairs === cards.length / 2) finishRound(true);
+    return;
+  }
+
+  locked = true;
+  loseHeart();
+  window.setTimeout(() => {
+    hideCard(firstCard);
+    hideCard(secondCard);
+    flippedCards = [];
+    locked = false;
+  }, 900);
+}
+
+cards.forEach((card) => {
+  card.addEventListener('click', () => handleCardClick(card));
 });
+
+startButton.addEventListener('click', prepareRound);
+resetButton.addEventListener('click', () => {
+  prepareRound();
+});
+deathScreen.classList.add('hide');
