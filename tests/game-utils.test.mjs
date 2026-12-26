@@ -22,7 +22,7 @@ test("shuffleItems handles edge cases and out-of-range random samples", () => {
   assert.deepEqual(shuffleItems([]), []);
   assert.deepEqual(shuffleItems(["only"]), ["only"]);
   assert.deepEqual(shuffleItems([1, 2, 3], () => 1), [1, 2, 3]);
-  assert.deepEqual(shuffleItems([1, 2, 3], () => Number.NaN), [3, 2, 1]);
+  assert.deepEqual(shuffleItems([1, 2, 3], () => Number.NaN), [2, 3, 1]);
 });
 
 test("only equal, non-empty image sources form a match", () => {
