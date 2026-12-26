@@ -7,7 +7,7 @@ A browser-based memory game built with vanilla JavaScript, HTML, and CSS. Flip t
 - 20 cards containing 10 matching animal pairs
 - Randomized card positions at the start of every round
 - Two-card matching logic
-- Score increases for each matched pair
+- 200 points for each matching pair
 - Limited health represented by three hearts
 - Win and game-over states
 - Restart without reloading the page
@@ -17,11 +17,12 @@ A browser-based memory game built with vanilla JavaScript, HTML, and CSS. Flip t
 
 - HTML
 - CSS
-- Vanilla JavaScript
+- Vanilla JavaScript ES modules
+- Node.js built-in test runner
 
 ## Getting Started
 
-No dependencies or build tools are required.
+Requirements: Node.js 22 or later.
 
 Run a local static server from the repository root:
 
@@ -31,6 +32,16 @@ python -m http.server 8000
 
 Open `http://localhost:8000` in your browser.
 
+## Tests
+
+Run the game-rule tests:
+
+```bash
+node --test
+```
+
+The tests cover shuffle behavior, matching rules, score updates, win conditions, and remaining lives.
+
 ## Project Structure
 
 ```text
@@ -38,9 +49,13 @@ Memory-game-with-js-/
 ├── assets/
 │   ├── animals/
 │   └── game UI images
+├── game-utils.mjs
 ├── index.html
 ├── script.js
-└── style.css
+├── package.json
+├── style.css
+└── tests/
+    └── game-utils.test.mjs
 ```
 
 ## How to Play
@@ -56,4 +71,4 @@ The game runs entirely in the browser and does not require an account or backend
 
 ## Continuous Integration
 
-GitHub Actions runs a JavaScript syntax check on pull requests and pushes to `main`. The game still requires browser testing for card interactions and visual behavior.
+GitHub Actions checks JavaScript syntax and runs the memory game rule tests on pull requests and pushes to `main`. The tests verify pure game logic; card interactions and visual behavior still need browser testing.
