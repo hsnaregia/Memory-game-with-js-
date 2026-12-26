@@ -1,3 +1,11 @@
+import {
+  addPairScore,
+  didWinRound,
+  haveSameImage,
+  remainingLivesAfterMismatch,
+  shuffleItems,
+} from "./game-utils.mjs";
+
 const startButton = document.querySelector('.start_game');
 const cards = Array.from(document.querySelectorAll('.card'));
 const hearts = Array.from(document.querySelectorAll('.health_bar img'));
@@ -16,15 +24,6 @@ let locked = false;
 let active = false;
 let mismatchTimeout = null;
 
-function shuffle(items) {
-  const result = [...items];
-  for (let index = result.length - 1; index > 0; index -= 1) {
-    const randomIndex = Math.floor(Math.random() * (index + 1));
-    [result[index], result[randomIndex]] = [result[randomIndex], result[index]];
-  }
-  return result;
-}
-
 function updateScore() {
   scoreDisplay.textContent = `${score} score`;
 }
@@ -35,7 +34,7 @@ function prepareRound() {
     mismatchTimeout = null;
   }
 
-  const shuffledImages = shuffle(originalImages);
+  const shuffledImages = shuffleItems(originalImages);
   cards.forEach((card, index) => {
     const image = card.querySelector('.image img');
     image.src = shuffledImages[index];
@@ -88,7 +87,7 @@ function finishRound(won) {
 }
 
 function loseHeart() {
-  remainingHearts -= 1;
+  remainingHearts = remainingLivesAfterMismatch(remainingHearts);
   hearts[remainingHearts]?.classList.add('hide');
   if (remainingHearts <= 0) finishRound(false);
 }
@@ -107,17 +106,17 @@ function handleCardClick(card) {
   const firstImage = firstCard.querySelector('.image img').getAttribute('src');
   const secondImage = secondCard.querySelector('.image img').getAttribute('src');
 
-  if (firstImage === secondImage) {
+  if (haveSameImage(firstImage, secondImage)) {
     firstCard.classList.add('card_done');
     secondCard.classList.add('card_done');
     firstCard.setAttribute('aria-disabled', 'true');
     secondCard.setAttribute('aria-disabled', 'true');
     flippedCards = [];
     matchedPairs += 1;
-    score += 200;
+    score = addPairScore(score);
     updateScore();
 
-    if (matchedPairs === cards.length / 2) finishRound(true);
+    if (didWinRound(matchedPairs, cards.length)) finishRound(true);
     return;
   }
 
