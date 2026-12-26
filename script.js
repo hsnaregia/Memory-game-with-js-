@@ -41,8 +41,9 @@ function prepareRound() {
     image.src = shuffledImages[index];
     image.style.display = 'none';
     card.classList.remove('card_done');
+    const animalName = image.src.split('/').pop().replace(/\.[^.]+$/, '');
+    image.alt = animalName;
     card.setAttribute('aria-label', 'Hidden memory card');
-  card.setAttribute('aria-pressed', 'false');
     card.setAttribute('aria-pressed', 'false');
     card.setAttribute('aria-disabled', 'false');
   });
@@ -71,6 +72,7 @@ function hideCard(card) {
   const image = card.querySelector('.image img');
   image.style.display = 'none';
   card.setAttribute('aria-label', 'Hidden memory card');
+  card.setAttribute('aria-pressed', 'false');
 }
 
 function finishRound(won) {
@@ -121,6 +123,7 @@ function handleCardClick(card) {
 
   locked = true;
   loseHeart();
+  if (!active) return;
   mismatchTimeout = window.setTimeout(() => {
     hideCard(firstCard);
     hideCard(secondCard);
